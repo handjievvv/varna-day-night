@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Varna Day & Night",
+    "slug": "p75995423d9d4407192a0828f3ad9d635",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "p75995423d9d4407192a0828f3ad9d635",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": false,
+      "requireFullScreen": true,
+      "bundleIdentifier": "app.lovable.varnadaynight.mw3nr6"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "./plugins/lovable-android-min-sdk",
+      "expo-router",
+      "expo-asset",
+      "expo-status-bar",
+      "expo-web-browser",
+      "expo-image",
+      "expo-font"
+    ],
+    "android": {
+      "package": "app.lovable.varnadaynight.mw3nr6"
+    }
+  }
+}
