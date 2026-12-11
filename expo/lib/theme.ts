@@ -10,39 +10,42 @@ export const space = { inline: 4, stack: 8, item: 12, inset: 16, margin: 20, gro
 // One device pixel: the width of every separator line (`border-hairline`, `h-hairline` in classes).
 export const hairline = StyleSheet.hairlineWidth;
 
+// Varna Day & Night: the app turns from daylight to night as you move from the Day page to the Night page.
+// `light` is the day palette (sea-air white, harbour blue), `dark` the night palette (indigo sky, lantern orange).
+// Display type is a serif, like an opera programme; photos zoom open into their event.
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
+    background: "#f7fafd",
+    foreground: "#10214a",
     card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
+    cardForeground: "#10214a",
+    primary: "#1d4e9e",
     primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
+    secondary: "#e7ebf1",
+    secondaryForeground: "#10214a",
+    muted: "#e7ebf1",
+    mutedForeground: "#55607a",
+    destructive: "#c4221f",
     destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    border: "#dde3eb",
+    input: "#e7ebf1",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#0d0f2b",
+    foreground: "#f4f1ff",
+    card: "#191c42",
+    cardForeground: "#f4f1ff",
+    primary: "#ffb35c",
+    primaryForeground: "#1a1030",
+    secondary: "#23264f",
+    secondaryForeground: "#f4f1ff",
+    muted: "#23264f",
+    mutedForeground: "#a9abcb",
+    destructive: "#ff6b5e",
+    destructiveForeground: "#1a1030",
+    border: "#2c2f58",
+    input: "#23264f",
   },
 } as const;
 
@@ -88,3 +91,12 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
   light: navigationTheme("light", DefaultTheme),
   dark: navigationTheme("dark", DarkTheme),
 };
+
+// The serif used for titles and display type.
+export const displayFamily = Platform.select({ ios: "Georgia", android: "serif", default: "Georgia, 'Times New Roman', serif" });
+
+// A page's fixed palette: the Day page is always light and the Night page always dark, whatever the phone is set to.
+export type Tone = "day" | "night";
+export function tonePalette(tone: Tone): ThemeColors {
+  return tone === "day" ? palette.light : palette.dark;
+}
