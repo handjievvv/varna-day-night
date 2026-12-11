@@ -5,12 +5,15 @@ import { useMemo, useRef, useState } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SeasonPicker } from "@/components/SeasonPicker";
 import { PinMark, VarnaMap, type VarnaMapHandle } from "@/components/VarnaMap";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { type VarnaEvent, venues } from "@/lib/events";
 import { type Language, type Localized, strings, useLanguage } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
+import { useNow } from "@/components/native";
 import type { Season } from "@/lib/season";
+import { useSeason } from "@/lib/seasonChoice";
 import { symbolProps } from "@/lib/symbols";
 import { displayFamily, hairline, space, type Tone, useThemeColors } from "@/lib/theme";
 
@@ -26,7 +29,7 @@ function seasonsLabel(event: VarnaEvent, language: Language): string {
     .join(", ");
 }
 
-/** The map of Varna with every place on the programme: all four seasons, day and night. */
+/** The map of Varna with the places on the programme in the chosen season, day and night. */
 export default function MapScreen() {
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
@@ -34,7 +37,10 @@ export default function MapScreen() {
   const focused = useIsFocused();
   const language = useLanguage();
   const map = useRef<VarnaMapHandle>(null);
-  const places = useMemo(venues, []);
+  const season = useSeason(useNow("minute"));
+  // The opening view takes in every place of the year, so the map holds still when the season changes.
+  const frame = useMemo(() => venues().map((venue) => venue.place), []);
+  const places = useMemo(() => venues(season), [season]);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const selected = places.find((place) => place.key === selectedKey);
 
@@ -57,11 +63,31 @@ export default function MapScreen() {
       <VarnaMap
         ref={map}
         pins={pins}
+        frame={frame}
         selectedKey={selectedKey}
         onSelect={setSelectedKey}
         ground={colors.muted}
-        padding={{ top: insets.top + space.pause, right: space.pause, bottom: 300, left: space.pause }}
+        padding={{ top: insets.top + space.pause + 64, right: space.pause, bottom: 300, left: space.pause }}
       />
+      {/* Anchored to the top only, like the card below, so the map between them stays free. */}
+      <View
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 0,
+          pointerEvents: "box-none",
+          paddingTop: insets.top + space.stack,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+        }}
+      >
+        <View style={{ ...readable, pointerEvents: "box-none", paddingHorizontal: space.inset }}>
+          <View className="rounded-card bg-card" style={{ padding: space.inline }}>
+            <SeasonPicker value={season} colors={colors} />
+          </View>
+        </View>
+      </View>
       {/* Anchored to the bottom only, so the map above it stays free to drag and tap. */}
       <SafeAreaView style={{ position: "absolute", left: 0, right: 0, bottom: 0, pointerEvents: "box-none" }}>
         <View

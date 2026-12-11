@@ -22,6 +22,8 @@ export type VarnaMapHandle = { zoomBy: (steps: number) => void };
 type Props = {
   ref?: Ref<VarnaMapHandle>;
   pins: MapPin[];
+  /** The places the opening view takes in; the pins can then change without the map moving. */
+  frame: Place[];
   selectedKey: string | null;
   onSelect: (key: string) => void;
   /** Room the opening view leaves around the pins for what floats over the map. */
@@ -52,7 +54,7 @@ function clamp(value: number, min: number, max: number) {
  * A street map of Varna drawn from OpenStreetMap tiles, with a pin for each place. It needs no map module on the
  * phone: drag to move, pinch or use `zoomBy` to zoom.
  */
-export function VarnaMap({ ref, pins, selectedKey, onSelect, padding, ground }: Props) {
+export function VarnaMap({ ref, pins, frame, selectedKey, onSelect, padding, ground }: Props) {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   // Where the map was centred when the zoom last changed; dragging moves the layer, not this.
   const [view, setView] = useState<MapView | null>(null);
@@ -138,7 +140,7 @@ export function VarnaMap({ ref, pins, selectedKey, onSelect, padding, ground }: 
     const { width, height } = e.nativeEvent.layout;
     if (width === 0 || height === 0) return;
     setSize({ w: width, h: height });
-    setView((current) => current ?? fitView(pins.map((pin) => pin.place), width, height, padding, OPENING_MAX_ZOOM));
+    setView((current) => current ?? fitView(frame, width, height, padding, OPENING_MAX_ZOOM));
   };
 
   const tiles: { key: string; uri: string; left: number; top: number; side: number }[] = [];

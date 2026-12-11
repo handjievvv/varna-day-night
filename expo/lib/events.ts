@@ -2,6 +2,7 @@ import { type Language, type Localized, localeOf, strings } from "./i18n";
 import type { Place } from "./map";
 import type { Season } from "./season";
 import type { Tone } from "./theme";
+import { groupVenues, type Venue } from "./venues";
 
 export type VarnaEvent = {
   id: string;
@@ -468,24 +469,9 @@ export function eventsFor(tone: Tone, season: Season): VarnaEvent[] {
     .sort((a, b) => a.dayOffset - b.dayOffset || a.time.localeCompare(b.time));
 }
 
-/** One pin on the map: a building and everything on there, in any season, by day or by night. */
-export type Venue = { key: string; place: Place; tones: Tone[]; events: VarnaEvent[] };
-
-/** Every place on the programme, whatever the season, with its events: day ones first, then by start time. */
-export function venues(): Venue[] {
-  const byPlace = new Map<string, Venue>();
-  for (const event of events) {
-    const key = `${event.place.latitude},${event.place.longitude}`;
-    const venue = byPlace.get(key) ?? { key, place: event.place, tones: [], events: [] };
-    if (!venue.tones.includes(event.tone)) venue.tones.push(event.tone);
-    venue.events.push(event);
-    byPlace.set(key, venue);
-  }
-  for (const venue of byPlace.values()) {
-    venue.tones.sort();
-    venue.events.sort((a, b) => a.tone.localeCompare(b.tone) || a.time.localeCompare(b.time));
-  }
-  return [...byPlace.values()];
+/** The places on the programme with their events; with a season, only what is on in that season. */
+export function venues(season?: Season): Venue<VarnaEvent>[] {
+  return groupVenues(events, season);
 }
 
 export function findEvent(id: string): VarnaEvent | undefined {

@@ -84,7 +84,7 @@ export const strings = {
   night: { en: "Night", bg: "Нощ" },
   map: { en: "Map", bg: "Карта" },
   mapOfVarna: { en: "Map of Varna", bg: "Карта на Варна" },
-  mapHint: { en: "Tap a place to see what's on there, in every season.", bg: "Докоснете място, за да видите какво има там през всеки сезон." },
+  mapHint: { en: "Pick a season, then tap a place to see what's on there.", bg: "Изберете сезон и докоснете място, за да видите какво има там." },
   allYear: { en: "All year", bg: "Целогодишно" },
   zoomIn: { en: "Zoom in", bg: "Приближи" },
   zoomOut: { en: "Zoom out", bg: "Отдалечи" },
