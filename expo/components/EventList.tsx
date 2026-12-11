@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { FlatList, Platform, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SeasonPicker } from "@/components/SeasonPicker";
 import { SeasonLine } from "@/components/SeasonLine";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { useNow } from "@/components/native";
@@ -12,7 +13,7 @@ import { ZoomLink } from "@/components/ui/ZoomLink";
 import { eventsFor, type VarnaEvent, whenLabel } from "@/lib/events";
 import { localeOf, type Localized, strings, useLanguage } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
-import { useVarnaSeason } from "@/lib/weather";
+import { useSeason } from "@/lib/seasonChoice";
 import { displayFamily, radius, space, type Tone, tonePalette } from "@/lib/theme";
 
 const titles: Record<Tone, Localized> = { day: strings.byDay, night: strings.afterDark };
@@ -25,7 +26,7 @@ export function EventList({ tone }: { tone: Tone }) {
   const focused = useIsFocused();
   const now = useNow("minute");
   const language = useLanguage();
-  const { season } = useVarnaSeason(now);
+  const season = useSeason(now);
   const today = now.toLocaleDateString(localeOf(language), { weekday: "long", day: "numeric", month: "long" });
 
   const renderItem = ({ item }: { item: VarnaEvent }) => (
@@ -57,7 +58,7 @@ export function EventList({ tone }: { tone: Tone }) {
       {focused ? <StatusBar style={tone === "day" ? "dark" : "light"} /> : null}
       <FlatList
         data={eventsFor(tone, season)}
-        extraData={language}
+        extraData={`${language}-${season}`}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         contentInsetAdjustmentBehavior="automatic"
@@ -75,6 +76,9 @@ export function EventList({ tone }: { tone: Tone }) {
               {titles[tone][language]}
             </DisplayText>
             <SeasonLine now={now} color={c.primary} />
+            <View style={{ marginTop: space.inset }}>
+              <SeasonPicker value={season} colors={c} />
+            </View>
           </View>
         }
       />
