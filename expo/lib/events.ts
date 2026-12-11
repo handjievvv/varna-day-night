@@ -1,9 +1,12 @@
 import { type Language, type Localized, localeOf, strings } from "./i18n";
+import type { Season } from "./season";
 import type { Tone } from "./theme";
 
 export type VarnaEvent = {
   id: string;
   tone: Tone;
+  /** The seasons this event is on in. */
+  seasons: Season[];
   title: Localized;
   kind: Localized;
   venue: Localized;
@@ -21,6 +24,7 @@ export const events: VarnaEvent[] = [
   {
     id: "roman-baths-tour",
     tone: "day",
+    seasons: ["spring", "summer", "autumn"],
     title: {
       en: "Roman Baths guided walk",
       bg: "Разходка с екскурзовод в Римските терми",
@@ -48,6 +52,7 @@ export const events: VarnaEvent[] = [
   {
     id: "gold-of-varna",
     tone: "day",
+    seasons: ["winter", "spring", "summer", "autumn"],
     title: {
       en: "The Gold of Varna",
       bg: "Златото на Варна",
@@ -75,6 +80,7 @@ export const events: VarnaEvent[] = [
   {
     id: "dolphin-show",
     tone: "day",
+    seasons: ["winter", "spring", "summer", "autumn"],
     title: {
       en: "Dolphin show",
       bg: "Шоу с делфини",
@@ -102,6 +108,7 @@ export const events: VarnaEvent[] = [
   {
     id: "sea-garden-walk",
     tone: "day",
+    seasons: ["spring", "summer", "autumn"],
     title: {
       en: "Sea Garden and lighthouse walk",
       bg: "Разходка в Морската градина до фара",
@@ -129,6 +136,7 @@ export const events: VarnaEvent[] = [
   {
     id: "puppet-matinee",
     tone: "day",
+    seasons: ["autumn", "winter", "spring"],
     title: {
       en: "The Fox and the Rooster",
       bg: "Лисицата и петелът",
@@ -154,8 +162,65 @@ export const events: VarnaEvent[] = [
     photo: require("../assets/events/puppets.jpg"),
   },
   {
+    id: "christmas-market",
+    tone: "day",
+    seasons: ["winter"],
+    title: {
+      en: "Christmas market",
+      bg: "Коледен базар",
+    },
+    kind: {
+      en: "Market",
+      bg: "Базар",
+    },
+    venue: {
+      en: "Cathedral square",
+      bg: "Площада пред Катедралата",
+    },
+    address: {
+      en: "pl. Sv. Sv. Kiril i Metodiy",
+      bg: "пл. „Св. св. Кирил и Методий“",
+    },
+    dayOffset: 1,
+    time: "11:00",
+    about: {
+      en: "Wooden stalls with mulled wine, honey, handmade gifts and roasted chestnuts in front of the Cathedral.",
+      bg: "Дървени къщички с греяно вино, мед, ръчно изработени подаръци и печени кестени пред Катедралата.",
+    },
+    photo: require("../assets/events/market.jpg"),
+  },
+  {
+    id: "bay-sailing",
+    tone: "day",
+    seasons: ["summer"],
+    title: {
+      en: "Sailing in Varna Bay",
+      bg: "С платноходка във Варненския залив",
+    },
+    kind: {
+      en: "On the water",
+      bg: "На вода",
+    },
+    venue: {
+      en: "Sea Station",
+      bg: "Морска гара",
+    },
+    address: {
+      en: "Port of Varna",
+      bg: "Пристанище Варна",
+    },
+    dayOffset: 1,
+    time: "11:00",
+    about: {
+      en: "Two hours under sail along the coast, with a swim stop off the beach.",
+      bg: "Два часа под платна покрай брега, със спирка за плуване край плажа.",
+    },
+    photo: require("../assets/events/sailing.jpg"),
+  },
+  {
     id: "la-traviata",
     tone: "night",
+    seasons: ["autumn", "winter", "spring"],
     title: {
       en: "La Traviata",
       bg: "Травиата",
@@ -183,6 +248,7 @@ export const events: VarnaEvent[] = [
   {
     id: "jazz-after-dark",
     tone: "night",
+    seasons: ["winter", "spring", "summer", "autumn"],
     title: {
       en: "Jazz after dark",
       bg: "Джаз по тъмно",
@@ -210,6 +276,7 @@ export const events: VarnaEvent[] = [
   {
     id: "the-seagull",
     tone: "night",
+    seasons: ["autumn", "winter", "spring"],
     title: {
       en: "The Seagull",
       bg: "Чайка",
@@ -237,6 +304,7 @@ export const events: VarnaEvent[] = [
   {
     id: "symphony-evening",
     tone: "night",
+    seasons: ["autumn", "winter", "spring"],
     title: {
       en: "Symphony evening",
       bg: "Симфонична вечер",
@@ -262,8 +330,93 @@ export const events: VarnaEvent[] = [
     photo: require("../assets/events/symphony.jpg"),
   },
   {
+    id: "the-nutcracker",
+    tone: "night",
+    seasons: ["winter"],
+    title: {
+      en: "The Nutcracker",
+      bg: "Лешникотрошачката",
+    },
+    kind: {
+      en: "Ballet",
+      bg: "Балет",
+    },
+    venue: {
+      en: "State Opera Varna",
+      bg: "Държавна опера Варна",
+    },
+    address: {
+      en: "pl. Nezavisimost 1",
+      bg: "пл. „Независимост“ 1",
+    },
+    dayOffset: 2,
+    time: "19:00",
+    about: {
+      en: "Tchaikovsky's winter ballet for the whole family, with the opera's orchestra.",
+      bg: "Зимният балет на Чайковски за цялото семейство, с оркестъра на операта.",
+    },
+    photo: require("../assets/events/nutcracker.jpg"),
+  },
+  {
+    id: "carmen-summer-theatre",
+    tone: "night",
+    seasons: ["summer"],
+    title: {
+      en: "Carmen under the stars",
+      bg: "Кармен под звездите",
+    },
+    kind: {
+      en: "Open-air opera",
+      bg: "Опера на открито",
+    },
+    venue: {
+      en: "Summer Theatre",
+      bg: "Летен театър",
+    },
+    address: {
+      en: "Sea Garden",
+      bg: "Морската градина",
+    },
+    dayOffset: 0,
+    time: "21:00",
+    about: {
+      en: "Bizet's opera on the open-air stage among the trees of the Sea Garden.",
+      bg: "Операта на Бизе на откритата сцена сред дърветата на Морската градина.",
+    },
+    photo: require("../assets/events/summertheatre.jpg"),
+  },
+  {
+    id: "beach-concert",
+    tone: "night",
+    seasons: ["summer"],
+    title: {
+      en: "Sunset concert on the beach",
+      bg: "Концерт по залез на плажа",
+    },
+    kind: {
+      en: "Concert",
+      bg: "Концерт",
+    },
+    venue: {
+      en: "Central Beach",
+      bg: "Централен плаж",
+    },
+    address: {
+      en: "Kraybrezhna aleya",
+      bg: "Крайбрежна алея",
+    },
+    dayOffset: 1,
+    time: "20:30",
+    about: {
+      en: "Guitar and violin by the water as the light goes; bring something to sit on.",
+      bg: "Китара и цигулка край водата, докато се стъмва; носете си нещо за сядане.",
+    },
+    photo: require("../assets/events/beachconcert.jpg"),
+  },
+  {
     id: "club-night",
     tone: "night",
+    seasons: ["summer"],
     title: {
       en: "Seaside club night",
       bg: "Клубна нощ край морето",
@@ -290,8 +443,11 @@ export const events: VarnaEvent[] = [
   },
 ];
 
-export function eventsFor(tone: Tone): VarnaEvent[] {
-  return events.filter((event) => event.tone === tone);
+/** A page's events for the season it is in Varna, soonest first. */
+export function eventsFor(tone: Tone, season: Season): VarnaEvent[] {
+  return events
+    .filter((event) => event.tone === tone && event.seasons.includes(season))
+    .sort((a, b) => a.dayOffset - b.dayOffset || a.time.localeCompare(b.time));
 }
 
 export function findEvent(id: string): VarnaEvent | undefined {
@@ -318,8 +474,8 @@ export function whenLabel(event: VarnaEvent, now: Date, language: Language): str
   return `${day} · ${event.time}`;
 }
 
-/** The first event of a tone that has not started yet, or the first one when all have. */
-export function nextEvent(tone: Tone, now: Date): VarnaEvent {
-  const list = eventsFor(tone);
+/** The first event of a tone this season that has not started yet, or the first one when all have. */
+export function nextEvent(tone: Tone, season: Season, now: Date): VarnaEvent {
+  const list = eventsFor(tone, season);
   return list.find((event) => startOf(event, now) > now) ?? list[0]!;
 }

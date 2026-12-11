@@ -3,11 +3,13 @@ import { Link, type Href } from "expo-router";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SeasonLine } from "@/components/SeasonLine";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { SegmentedControl, useNow } from "@/components/native";
 import { nextEvent, whenLabel } from "@/lib/events";
 import { languages, type Localized, setLanguage, strings, useLanguage } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
+import { useVarnaSeason } from "@/lib/weather";
 import { displayFamily, radius, space, type Tone, useThemeColors } from "@/lib/theme";
 
 const pages: { tone: Tone; href: Href; title: Localized }[] = [
@@ -21,6 +23,7 @@ export default function HomeScreen() {
   const clearance = useTabBarClearance();
   const now = useNow("minute");
   const language = useLanguage();
+  const { season } = useVarnaSeason(now);
 
   return (
     <ScrollView
@@ -43,10 +46,13 @@ export default function HomeScreen() {
       <Text className="mt-item text-center text-muted-foreground" style={{ fontSize: 17, lineHeight: 22 }}>
         {strings.tagline[language]}
       </Text>
+      <View className="mt-item">
+        <SeasonLine now={now} color={colors.primary} align="center" />
+      </View>
 
       <View className="mt-pause flex-row gap-item">
         {pages.map((page) => {
-          const event = nextEvent(page.tone, now);
+          const event = nextEvent(page.tone, season, now);
           return (
             <Link key={page.tone} href={page.href} asChild>
               <Pressable
