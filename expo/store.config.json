@@ -1,0 +1,37 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Varna Day & Night",
+        "subtitle": "Events, Map & Nightlife Guide",
+        "description": "Make the most of every hour in Varna.\n\nVarna Day & Night splits your city guide into two simple views: what to do while the sun is up, and where to go once it sets. Switch between them with a tap and find something that fits your mood.\n\nBrowse events, open a detail page for each one, and see where things are happening on the map. Turn on notifications so plans don't slip by.\n\nWhether you live here or you're just visiting, the app keeps your daytime and evening options in one clean place.\n\nWhat you can do:\n- Explore daytime activities in a dedicated Day tab\n- Discover evening and nightlife picks in the Night tab\n- See places and events on an interactive map\n- Open full event pages with the details you need\n- Receive notifications about what's on",
+        "keywords": [
+          "city",
+          "things",
+          "going",
+          "out",
+          "bars",
+          "clubs",
+          "tourism",
+          "bulgaria",
+          "travel",
+          "weekend",
+          "local",
+          "plans",
+          "explore"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Varna Day & Night",
+        "shortDescription": "Discover events, daytime activities and nightlife in Varna on one handy map.",
+        "fullDescription": "Varna Day & Night is a city guide built around the rhythm of the day. Instead of one long list, you get two focused views: one for daytime and one for the evening, so you can quickly find something that suits the moment.\n\nDaytime plans\nOpen the Day tab to browse things to do while the sun is out. Each entry leads to an event page with the details you need before heading out.\n\nNights out\nWhen the evening comes, the Night tab shows where the action is. It is a simple way to look through nightlife options and local events without scrolling through everything else.\n\nMap view\nThe built-in map shows where activities and events are located, which makes it easy to plan a route, pick something nearby or compare options around the city.\n\nEvent details\nTap any listing to open its own page and read more before you decide. The layout is clean and quick, so you spend less time searching and more time enjoying the coast.\n\nNotifications\nAllow reminders to stay informed about what is happening, so interesting plans don't pass you by.\n\nGood for residents and visitors\nWhether you were born by the Black Sea or you are in town for a weekend, this guide helps you explore Bulgaria's seaside capital with less effort. Use it to plan a relaxed afternoon, a evening with friends or a spontaneous outing.\n\nOpen the app, choose day or night, and see what is on."
+      }
+    }
+  }
+}
