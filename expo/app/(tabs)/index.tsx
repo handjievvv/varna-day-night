@@ -4,14 +4,15 @@ import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTabBarClearance } from "@/components/floating-tab-bar";
-import { useNow } from "@/components/native";
+import { SegmentedControl, useNow } from "@/components/native";
 import { nextEvent, whenLabel } from "@/lib/events";
+import { languages, type Localized, setLanguage, strings, useLanguage } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
 import { displayFamily, radius, space, type Tone, useThemeColors } from "@/lib/theme";
 
-const pages: { tone: Tone; href: Href; title: string }[] = [
-  { tone: "day", href: "/day", title: "By day" },
-  { tone: "night", href: "/night", title: "After dark" },
+const pages: { tone: Tone; href: Href; title: Localized }[] = [
+  { tone: "day", href: "/day", title: strings.byDay },
+  { tone: "night", href: "/night", title: strings.afterDark },
 ];
 
 export default function HomeScreen() {
@@ -19,6 +20,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useTabBarClearance();
   const now = useNow("minute");
+  const language = useLanguage();
 
   return (
     <ScrollView
@@ -39,7 +41,7 @@ export default function HomeScreen() {
         style={{ width: 264, height: 264, alignSelf: "center" }}
       />
       <Text className="mt-item text-center text-muted-foreground" style={{ fontSize: 17, lineHeight: 22 }}>
-        Culture, theatre, opera, concerts and nightlife
+        {strings.tagline[language]}
       </Text>
 
       <View className="mt-pause flex-row gap-item">
@@ -50,7 +52,7 @@ export default function HomeScreen() {
               <Pressable
                 className="flex-1 active:opacity-80"
                 accessibilityRole="link"
-                accessibilityLabel={`${page.title}. Next: ${event.title}, ${whenLabel(event, now)}`}
+                accessibilityLabel={`${page.title[language]}. ${strings.next[language]}: ${event.title[language]}, ${whenLabel(event, now, language)}`}
               >
                 <Image
                   source={event.photo}
@@ -62,13 +64,13 @@ export default function HomeScreen() {
                   className="mt-item text-foreground"
                   style={{ fontSize: 22, lineHeight: 28, fontWeight: "700", fontFamily: displayFamily }}
                 >
-                  {page.title}
+                  {page.title[language]}
                 </Text>
                 <Text className="mt-inline text-foreground" style={{ fontSize: 15, lineHeight: 20 }}>
-                  {event.title}
+                  {event.title[language]}
                 </Text>
                 <Text className="text-muted-foreground" style={{ fontSize: 15, lineHeight: 20 }}>
-                  {whenLabel(event, now)}
+                  {whenLabel(event, now, language)}
                 </Text>
               </Pressable>
             </Link>
@@ -77,8 +79,12 @@ export default function HomeScreen() {
       </View>
 
       <Text className="mt-group text-center text-muted-foreground" style={{ fontSize: 13, lineHeight: 18 }}>
-        Example programme
+        {strings.exampleProgramme[language]}
       </Text>
+
+      <View className="mt-group" style={{ width: 240, alignSelf: "center" }} accessibilityLabel={strings.language[language]}>
+        <SegmentedControl options={languages} value={language} onChange={setLanguage} />
+      </View>
     </ScrollView>
   );
 }

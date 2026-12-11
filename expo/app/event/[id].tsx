@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNow } from "@/components/native";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { findEvent, whenLabel } from "@/lib/events";
+import { strings, useLanguage } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
 import { displayFamily, palette, radius, space, tonePalette } from "@/lib/theme";
 
@@ -14,6 +15,7 @@ export default function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const now = useNow("minute");
+  const language = useLanguage();
   const event = findEvent(id);
 
   if (!event) {
@@ -21,12 +23,12 @@ export default function EventScreen() {
       <View className="flex-1 items-center justify-center bg-background p-margin">
         <Stack.Screen options={{ headerShown: true, title: "" }} />
         <Text className="text-center text-foreground" style={{ fontSize: 17, lineHeight: 22 }}>
-          This event is no longer in the programme.
+          {strings.eventGone[language]}
         </Text>
         <Link href="/" asChild>
           <Pressable className="mt-item min-h-[44px] items-center justify-center px-inset active:opacity-80">
             <Text className="text-primary" style={{ fontSize: 17, fontWeight: "600" }}>
-              See what's on
+              {strings.seeWhatsOn[language]}
             </Text>
           </Pressable>
         </Link>
@@ -35,7 +37,7 @@ export default function EventScreen() {
   }
 
   const c = tonePalette(event.tone);
-  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue}, Varna, Bulgaria`)}`;
+  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue.en}, Varna, Bulgaria`)}`;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
@@ -46,14 +48,14 @@ export default function EventScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + space.group }}
       >
         <ZoomTarget style={{ width: "100%", aspectRatio: 1, maxHeight: 520, backgroundColor: c.muted }}>
-          <Image source={event.photo} contentFit="cover" style={{ flex: 1 }} accessibilityLabel={event.title} />
+          <Image source={event.photo} contentFit="cover" style={{ flex: 1 }} accessibilityLabel={event.title[language]} />
         </ZoomTarget>
         <Stack.Screen
           options={{ headerTintColor: palette.dark.foreground, contentStyle: { backgroundColor: c.background } }}
         />
         <View style={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.margin }}>
           <Text style={{ fontSize: 15, lineHeight: 20, fontWeight: "600", color: c.primary }}>
-            {whenLabel(event, now)} · {event.kind}
+            {whenLabel(event, now, language)} · {event.kind[language]}
           </Text>
           <Text
             style={{
@@ -65,11 +67,11 @@ export default function EventScreen() {
               color: c.foreground,
             }}
           >
-            {event.title}
+            {event.title[language]}
           </Text>
-          <Text style={{ marginTop: space.item, fontSize: 17, lineHeight: 22, color: c.foreground }}>{event.venue}</Text>
-          <Text style={{ fontSize: 15, lineHeight: 20, color: c.mutedForeground }}>{event.address}</Text>
-          <Text style={{ marginTop: space.group, fontSize: 17, lineHeight: 24, color: c.foreground }}>{event.about}</Text>
+          <Text style={{ marginTop: space.item, fontSize: 17, lineHeight: 22, color: c.foreground }}>{event.venue[language]}</Text>
+          <Text style={{ fontSize: 15, lineHeight: 20, color: c.mutedForeground }}>{event.address[language]}</Text>
+          <Text style={{ marginTop: space.group, fontSize: 17, lineHeight: 24, color: c.foreground }}>{event.about[language]}</Text>
           <Pressable
             accessibilityRole="button"
             onPress={() => void Linking.openURL(directions)}
@@ -83,7 +85,7 @@ export default function EventScreen() {
               backgroundColor: c.primary,
             }}
           >
-            <Text style={{ fontSize: 17, fontWeight: "600", color: c.primaryForeground }}>Get directions</Text>
+            <Text style={{ fontSize: 17, fontWeight: "600", color: c.primaryForeground }}>{strings.getDirections[language]}</Text>
           </Pressable>
         </View>
       </ScrollView>

@@ -9,10 +9,11 @@ import { useNow } from "@/components/native";
 import { DisplayText } from "@/components/ui/DisplayText";
 import { ZoomLink } from "@/components/ui/ZoomLink";
 import { eventsFor, type VarnaEvent, whenLabel } from "@/lib/events";
+import { localeOf, type Localized, strings, useLanguage } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
 import { displayFamily, radius, space, type Tone, tonePalette } from "@/lib/theme";
 
-const titles: Record<Tone, string> = { day: "By day", night: "After dark" };
+const titles: Record<Tone, Localized> = { day: strings.byDay, night: strings.afterDark };
 
 /** One page of events in its own light: the Day page is always light, the Night page always dark. */
 export function EventList({ tone }: { tone: Tone }) {
@@ -21,12 +22,13 @@ export function EventList({ tone }: { tone: Tone }) {
   const clearance = useTabBarClearance();
   const focused = useIsFocused();
   const now = useNow("minute");
-  const today = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const language = useLanguage();
+  const today = now.toLocaleDateString(localeOf(language), { weekday: "long", day: "numeric", month: "long" });
 
   const renderItem = ({ item }: { item: VarnaEvent }) => (
     <ZoomLink
       href={{ pathname: "/event/[id]", params: { id: item.id } }}
-      accessibilityLabel={`${item.title}, ${whenLabel(item, now)}, ${item.venue}`}
+      accessibilityLabel={`${item.title[language]}, ${whenLabel(item, now, language)}, ${item.venue[language]}`}
       style={{ marginBottom: space.group }}
     >
       <Image
@@ -37,12 +39,12 @@ export function EventList({ tone }: { tone: Tone }) {
       />
       <View style={{ marginTop: space.item, gap: space.inline }}>
         <Text style={{ fontSize: 15, lineHeight: 20, fontWeight: "600", color: c.primary }}>
-          {whenLabel(item, now)} · {item.kind}
+          {whenLabel(item, now, language)} · {item.kind[language]}
         </Text>
         <Text style={{ fontSize: 22, lineHeight: 28, fontWeight: "700", fontFamily: displayFamily, color: c.foreground }}>
-          {item.title}
+          {item.title[language]}
         </Text>
-        <Text style={{ fontSize: 15, lineHeight: 20, color: c.mutedForeground }}>{item.venue}</Text>
+        <Text style={{ fontSize: 15, lineHeight: 20, color: c.mutedForeground }}>{item.venue[language]}</Text>
       </View>
     </ZoomLink>
   );
@@ -52,6 +54,7 @@ export function EventList({ tone }: { tone: Tone }) {
       {focused ? <StatusBar style={tone === "day" ? "dark" : "light"} /> : null}
       <FlatList
         data={eventsFor(tone)}
+        extraData={language}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         contentInsetAdjustmentBehavior="automatic"
@@ -64,9 +67,9 @@ export function EventList({ tone }: { tone: Tone }) {
         }}
         ListHeaderComponent={
           <View style={{ marginBottom: space.group }}>
-            <Text style={{ fontSize: 15, lineHeight: 20, color: c.mutedForeground }}>{today} · Varna</Text>
+            <Text style={{ fontSize: 15, lineHeight: 20, color: c.mutedForeground }}>{today} · {strings.varna[language]}</Text>
             <DisplayText size={52} weight="700" family={displayFamily} letterSpacing={-1} style={{ color: c.foreground, lineHeight: 62 }}>
-              {titles[tone]}
+              {titles[tone][language]}
             </DisplayText>
           </View>
         }
