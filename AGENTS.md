@@ -6,3 +6,5 @@
 - Every text the app shows is a `Localized` (`{ en, bg }`) from `expo/lib/i18n.ts` or `expo/lib/events.ts`, read with `useLanguage()`. Why: the app has an English and a Bulgarian version and neither may fall behind.
 - The season rule is pure code in `expo/lib/season.ts` (tested in `season.test.ts`); `expo/lib/weather.ts` fetches Varna's weather and falls back to the calendar season. Why: the season must show offline and the rule must stay testable.
 - The season whose events show comes from `useSeason()` in `expo/lib/seasonChoice.ts` (the person's pick, else the weather's season). Why: every page must agree on the season.
+- The map is `expo/components/VarnaMap.tsx`: OpenStreetMap tiles drawn in JS with the maths in `expo/lib/map.ts` (tested), no native map module. Why: it works in Quick view and on phones without a rebuild or a map key.
+- Each event has a `place` (coordinates); `venues()` in `expo/lib/events.ts` groups events by place for the map, across all seasons. Why: events in one building share one pin.

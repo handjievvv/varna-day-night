@@ -1,10 +1,13 @@
 import { type Language, type Localized, localeOf, strings } from "./i18n";
+import type { Place } from "./map";
 import type { Season } from "./season";
 import type { Tone } from "./theme";
 
 export type VarnaEvent = {
   id: string;
   tone: Tone;
+  /** Where it is on the map of Varna; events in one building share a place. */
+  place: Place;
   /** The seasons this event is on in. */
   seasons: Season[];
   title: Localized;
@@ -23,6 +26,7 @@ export type VarnaEvent = {
 export const events: VarnaEvent[] = [
   {
     id: "roman-baths-tour",
+    place: { latitude: 43.2002577, longitude: 27.9181635 },
     tone: "day",
     seasons: ["spring", "summer", "autumn"],
     title: {
@@ -51,6 +55,7 @@ export const events: VarnaEvent[] = [
   },
   {
     id: "gold-of-varna",
+    place: { latitude: 43.2075598, longitude: 27.9152164 },
     tone: "day",
     seasons: ["winter", "spring", "summer", "autumn"],
     title: {
@@ -79,6 +84,7 @@ export const events: VarnaEvent[] = [
   },
   {
     id: "dolphin-show",
+    place: { latitude: 43.2126971, longitude: 27.9434314 },
     tone: "day",
     seasons: ["winter", "spring", "summer", "autumn"],
     title: {
@@ -107,6 +113,7 @@ export const events: VarnaEvent[] = [
   },
   {
     id: "sea-garden-walk",
+    place: { latitude: 43.2034799, longitude: 27.9225423 },
     tone: "day",
     seasons: ["spring", "summer", "autumn"],
     title: {
@@ -135,6 +142,7 @@ export const events: VarnaEvent[] = [
   },
   {
     id: "puppet-matinee",
+    place: { latitude: 43.2036551, longitude: 27.913956 },
     tone: "day",
     seasons: ["autumn", "winter", "spring"],
     title: {
@@ -163,6 +171,7 @@ export const events: VarnaEvent[] = [
   },
   {
     id: "christmas-market",
+    place: { latitude: 43.2052411, longitude: 27.9099665 },
     tone: "day",
     seasons: ["winter"],
     title: {
@@ -191,6 +200,7 @@ export const events: VarnaEvent[] = [
   },
   {
     id: "bay-sailing",
+    place: { latitude: 43.1965814, longitude: 27.9183581 },
     tone: "day",
     seasons: ["summer"],
     title: {
@@ -219,6 +229,7 @@ export const events: VarnaEvent[] = [
   },
   {
     id: "la-traviata",
+    place: { latitude: 43.2035052, longitude: 27.912229 },
     tone: "night",
     seasons: ["autumn", "winter", "spring"],
     title: {
@@ -247,6 +258,7 @@ export const events: VarnaEvent[] = [
   },
   {
     id: "jazz-after-dark",
+    place: { latitude: 43.2069795, longitude: 27.9194528 },
     tone: "night",
     seasons: ["winter", "spring", "summer", "autumn"],
     title: {
@@ -275,6 +287,7 @@ export const events: VarnaEvent[] = [
   },
   {
     id: "the-seagull",
+    place: { latitude: 43.2035052, longitude: 27.912229 },
     tone: "night",
     seasons: ["autumn", "winter", "spring"],
     title: {
@@ -303,6 +316,7 @@ export const events: VarnaEvent[] = [
   },
   {
     id: "symphony-evening",
+    place: { latitude: 43.2044449, longitude: 27.9223053 },
     tone: "night",
     seasons: ["autumn", "winter", "spring"],
     title: {
@@ -331,6 +345,7 @@ export const events: VarnaEvent[] = [
   },
   {
     id: "the-nutcracker",
+    place: { latitude: 43.2035052, longitude: 27.912229 },
     tone: "night",
     seasons: ["winter"],
     title: {
@@ -359,6 +374,7 @@ export const events: VarnaEvent[] = [
   },
   {
     id: "carmen-summer-theatre",
+    place: { latitude: 43.2067958, longitude: 27.9268488 },
     tone: "night",
     seasons: ["summer"],
     title: {
@@ -387,6 +403,7 @@ export const events: VarnaEvent[] = [
   },
   {
     id: "beach-concert",
+    place: { latitude: 43.2033849, longitude: 27.9252485 },
     tone: "night",
     seasons: ["summer"],
     title: {
@@ -415,6 +432,7 @@ export const events: VarnaEvent[] = [
   },
   {
     id: "club-night",
+    place: { latitude: 43.1985617, longitude: 27.9219012 },
     tone: "night",
     seasons: ["summer"],
     title: {
@@ -448,6 +466,26 @@ export function eventsFor(tone: Tone, season: Season): VarnaEvent[] {
   return events
     .filter((event) => event.tone === tone && event.seasons.includes(season))
     .sort((a, b) => a.dayOffset - b.dayOffset || a.time.localeCompare(b.time));
+}
+
+/** One pin on the map: a building and everything on there, in any season, by day or by night. */
+export type Venue = { key: string; place: Place; tones: Tone[]; events: VarnaEvent[] };
+
+/** Every place on the programme, whatever the season, with its events: day ones first, then by start time. */
+export function venues(): Venue[] {
+  const byPlace = new Map<string, Venue>();
+  for (const event of events) {
+    const key = `${event.place.latitude},${event.place.longitude}`;
+    const venue = byPlace.get(key) ?? { key, place: event.place, tones: [], events: [] };
+    if (!venue.tones.includes(event.tone)) venue.tones.push(event.tone);
+    venue.events.push(event);
+    byPlace.set(key, venue);
+  }
+  for (const venue of byPlace.values()) {
+    venue.tones.sort();
+    venue.events.sort((a, b) => a.tone.localeCompare(b.tone) || a.time.localeCompare(b.time));
+  }
+  return [...byPlace.values()];
 }
 
 export function findEvent(id: string): VarnaEvent | undefined {
