@@ -2,6 +2,8 @@ import { DarkTheme, DefaultTheme, type Theme } from "expo-router";
 import { colorScheme, useColorScheme } from "nativewind";
 import { type ColorValue, DynamicColorIOS, Platform, StyleSheet } from "react-native";
 
+import type { Season } from "./season";
+
 export { innerRadius, radius } from "./radius";
 
 // Spacing steps in pt; the same names as the Tailwind spacing tokens.
@@ -99,4 +101,28 @@ export const displayFamily = Platform.select({ ios: "Georgia", android: "serif",
 export type Tone = "day" | "night";
 export function tonePalette(tone: Tone): ThemeColors {
   return tone === "day" ? palette.light : palette.dark;
+}
+
+// Each season colours the page it is picked on: `fill` is the loud colour (the chosen season, price tags) with `on`
+// as its text, and `sky` is the light at the top of the page, fading into the ground. Day fills are deep enough for
+// white text and for use as text on the light ground; night fills are light, with dark text.
+export type SeasonLook = { fill: string; on: string; sky: readonly [string, string] };
+const seasonLooks: Record<ColorScheme, Record<Season, SeasonLook>> = {
+  light: {
+    winter: { fill: "#176fa3", on: "#ffffff", sky: ["#bfe3fa", "#e4f1fb"] },
+    spring: { fill: "#25783f", on: "#ffffff", sky: ["#ffd3e2", "#e2f5df"] },
+    summer: { fill: "#c74113", on: "#ffffff", sky: ["#ffd27a", "#ffe6d2"] },
+    autumn: { fill: "#a64f14", on: "#ffffff", sky: ["#ffc59a", "#fbe7c8"] },
+  },
+  dark: {
+    winter: { fill: "#7fd4ff", on: "#1a1030", sky: ["#173472", "#141a52"] },
+    spring: { fill: "#8fe3a0", on: "#1a1030", sky: ["#3d2470", "#1d1a52"] },
+    summer: { fill: "#ffd45c", on: "#1a1030", sky: ["#5e1c52", "#2a1650"] },
+    autumn: { fill: "#ff9166", on: "#1a1030", sky: ["#5c2620", "#2a163c"] },
+  },
+};
+
+/** A season's colours on a page with the given palette (day or night). */
+export function seasonLook(season: Season, colors: ThemeColors): SeasonLook {
+  return seasonLooks[colors === palette.dark ? "dark" : "light"][season];
 }

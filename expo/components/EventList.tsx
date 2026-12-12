@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SeasonPicker } from "@/components/SeasonPicker";
 import { SeasonLine } from "@/components/SeasonLine";
+import { SeasonSky } from "@/components/SeasonSky";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { useNow } from "@/components/native";
 import { DisplayText } from "@/components/ui/DisplayText";
@@ -14,7 +15,7 @@ import { eventsFor, priceLabel, type VarnaEvent, whenLabel } from "@/lib/events"
 import { localeOf, type Localized, strings, useLanguage } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
 import { useSeason } from "@/lib/seasonChoice";
-import { displayFamily, radius, space, type Tone, tonePalette } from "@/lib/theme";
+import { displayFamily, radius, seasonLook, space, type Tone, tonePalette } from "@/lib/theme";
 
 const titles: Record<Tone, Localized> = { day: strings.byDay, night: strings.afterDark };
 
@@ -27,6 +28,7 @@ export function EventList({ tone }: { tone: Tone }) {
   const now = useNow("minute");
   const language = useLanguage();
   const season = useSeason(now);
+  const look = seasonLook(season, c);
   const today = now.toLocaleDateString(localeOf(language), { weekday: "long", day: "numeric", month: "long" });
 
   const renderItem = ({ item }: { item: VarnaEvent }) => (
@@ -35,12 +37,28 @@ export function EventList({ tone }: { tone: Tone }) {
       accessibilityLabel={`${item.title[language]}, ${whenLabel(item, now, language)}, ${item.venue[language]}, ${priceLabel(item, language)}`}
       style={{ marginBottom: space.group }}
     >
-      <Image
-        source={item.photo}
-        contentFit="cover"
-        transition={200}
-        style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: radius.card, backgroundColor: c.muted }}
-      />
+      <View>
+        <Image
+          source={item.photo}
+          contentFit="cover"
+          transition={200}
+          style={{ width: "100%", aspectRatio: 4 / 3, borderRadius: radius.card, backgroundColor: c.muted }}
+        />
+        <View
+          style={{
+            position: "absolute",
+            right: space.item,
+            bottom: space.item,
+            minHeight: 32,
+            justifyContent: "center",
+            paddingHorizontal: space.item,
+            borderRadius: 16,
+            backgroundColor: look.fill,
+          }}
+        >
+          <Text style={{ fontSize: 15, lineHeight: 20, fontWeight: "700", color: look.on }}>{priceLabel(item, language)}</Text>
+        </View>
+      </View>
       <View style={{ marginTop: space.item, gap: space.inline }}>
         <Text style={{ fontSize: 15, lineHeight: 20, fontWeight: "600", color: c.primary }}>
           {whenLabel(item, now, language)} · {item.kind[language]}
@@ -49,7 +67,7 @@ export function EventList({ tone }: { tone: Tone }) {
           {item.title[language]}
         </Text>
         <Text style={{ fontSize: 15, lineHeight: 20, color: c.mutedForeground }}>
-          {item.venue[language]} · {priceLabel(item, language)}
+          {item.venue[language]}
         </Text>
       </View>
     </ZoomLink>
@@ -58,9 +76,11 @@ export function EventList({ tone }: { tone: Tone }) {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       {focused ? <StatusBar style={tone === "day" ? "dark" : "light"} /> : null}
+      <SeasonSky season={season} colors={c} />
       <FlatList
         data={eventsFor(tone, season)}
         extraData={`${language}-${season}`}
+        style={{ backgroundColor: "transparent" }}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         contentInsetAdjustmentBehavior="automatic"

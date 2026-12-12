@@ -9,13 +9,15 @@ import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { findEvent, priceLabel, scheduleOf, whenLabel } from "@/lib/events";
 import { strings, useLanguage } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
-import { displayFamily, palette, radius, space, tonePalette } from "@/lib/theme";
+import { useSeason } from "@/lib/seasonChoice";
+import { displayFamily, palette, radius, seasonLook, space, tonePalette } from "@/lib/theme";
 
 export default function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const now = useNow("minute");
   const language = useLanguage();
+  const season = useSeason(now);
   const event = findEvent(id);
 
   if (!event) {
@@ -37,6 +39,7 @@ export default function EventScreen() {
   }
 
   const c = tonePalette(event.tone);
+  const look = seasonLook(season, c);
   const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue.en}, Varna, Bulgaria`)}`;
 
   return (
@@ -54,7 +57,7 @@ export default function EventScreen() {
           options={{ headerTintColor: palette.dark.foreground, contentStyle: { backgroundColor: c.background } }}
         />
         <View style={{ ...readable, paddingHorizontal: space.margin, paddingTop: space.margin }}>
-          <Text style={{ fontSize: 15, lineHeight: 20, fontWeight: "600", color: c.primary }}>
+          <Text style={{ fontSize: 15, lineHeight: 20, fontWeight: "600", color: look.fill }}>
             {whenLabel(event, now, language)} · {event.kind[language]}
           </Text>
           <Text
@@ -81,10 +84,10 @@ export default function EventScreen() {
               minHeight: 52,
               paddingHorizontal: space.inset,
               borderRadius: radius.control,
-              backgroundColor: c.muted,
+              backgroundColor: look.sky[0],
             }}
           >
-            <Text style={{ fontSize: 17, lineHeight: 22, color: c.mutedForeground }}>{strings.price[language]}</Text>
+            <Text style={{ fontSize: 17, lineHeight: 22, color: c.foreground }}>{strings.price[language]}</Text>
             <Text style={{ fontSize: 20, lineHeight: 25, fontWeight: "700", color: c.foreground }}>{priceLabel(event, language)}</Text>
           </View>
           <Text style={{ marginTop: space.group, fontSize: 17, lineHeight: 24, color: c.foreground }}>{event.about[language]}</Text>

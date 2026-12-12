@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { type Localized, strings, useLanguage } from "@/lib/i18n";
 import type { Season } from "@/lib/season";
 import { chooseSeason } from "@/lib/seasonChoice";
-import { innerRadius, radius, type ThemeColors } from "@/lib/theme";
+import { innerRadius, radius, seasonLook, type ThemeColors } from "@/lib/theme";
 
 const options: { value: Season; label: Localized }[] = [
   { value: "winter", label: strings.winter },
@@ -23,6 +23,7 @@ export function SeasonPicker({ value, colors }: { value: Season; colors: ThemeCo
     >
       {options.map((option) => {
         const selected = option.value === value;
+        const look = seasonLook(option.value, colors);
         return (
           <Pressable
             key={option.value}
@@ -37,7 +38,7 @@ export function SeasonPicker({ value, colors }: { value: Season; colors: ThemeCo
               alignItems: "center",
               justifyContent: "center",
               borderRadius: innerRadius(radius.control, 2),
-              backgroundColor: selected ? colors.primary : "transparent",
+              backgroundColor: selected ? look.fill : "transparent",
             }}
           >
             <Text
@@ -45,8 +46,8 @@ export function SeasonPicker({ value, colors }: { value: Season; colors: ThemeCo
               style={{
                 fontSize: 15,
                 lineHeight: 20,
-                fontWeight: selected ? "600" : "400",
-                color: selected ? colors.primaryForeground : colors.foreground,
+                fontWeight: "600",
+                color: selected ? look.on : look.fill,
               }}
             >
               {option.label[language]}

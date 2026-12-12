@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SeasonPicker } from "@/components/SeasonPicker";
 import { SeasonLine } from "@/components/SeasonLine";
+import { SeasonSky } from "@/components/SeasonSky";
+import { PinMark } from "@/components/VarnaMap";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { SegmentedControl, useNow } from "@/components/native";
 import { nextEvent, whenLabel } from "@/lib/events";
@@ -27,8 +29,10 @@ export default function HomeScreen() {
   const season = useSeason(now);
 
   return (
+    <View className="flex-1 bg-background">
+    <SeasonSky season={season} colors={colors} height={560} />
     <ScrollView
-      className="flex-1 bg-background"
+      className="flex-1"
       contentInsetAdjustmentBehavior="automatic"
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{
@@ -64,12 +68,17 @@ export default function HomeScreen() {
                 accessibilityRole="link"
                 accessibilityLabel={`${page.title[language]}. ${strings.next[language]}: ${event.title[language]}, ${whenLabel(event, now, language)}`}
               >
-                <Image
-                  source={event.photo}
-                  contentFit="cover"
-                  transition={200}
-                  style={{ width: "100%", aspectRatio: 1, borderRadius: radius.card, backgroundColor: colors.muted }}
-                />
+                <View>
+                  <Image
+                    source={event.photo}
+                    contentFit="cover"
+                    transition={200}
+                    style={{ width: "100%", aspectRatio: 1, borderRadius: radius.card, backgroundColor: colors.muted }}
+                  />
+                  <View style={{ position: "absolute", left: space.stack, top: space.stack }}>
+                    <PinMark tones={[page.tone]} size={32} />
+                  </View>
+                </View>
                 <Text
                   className="mt-item text-foreground"
                   style={{ fontSize: 22, lineHeight: 28, fontWeight: "700", fontFamily: displayFamily }}
@@ -96,5 +105,6 @@ export default function HomeScreen() {
         <SegmentedControl options={languages} value={language} onChange={setLanguage} />
       </View>
     </ScrollView>
+    </View>
   );
 }
