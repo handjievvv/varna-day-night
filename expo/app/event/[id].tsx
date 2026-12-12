@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useNow } from "@/components/native";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
-import { findEvent, whenLabel } from "@/lib/events";
+import { findEvent, priceLabel, scheduleOf, whenLabel } from "@/lib/events";
 import { strings, useLanguage } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
 import { displayFamily, palette, radius, space, tonePalette } from "@/lib/theme";
@@ -71,7 +71,50 @@ export default function EventScreen() {
           </Text>
           <Text style={{ marginTop: space.item, fontSize: 17, lineHeight: 22, color: c.foreground }}>{event.venue[language]}</Text>
           <Text style={{ fontSize: 15, lineHeight: 20, color: c.mutedForeground }}>{event.address[language]}</Text>
+          <View
+            accessible
+            style={{
+              marginTop: space.inset,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              minHeight: 52,
+              paddingHorizontal: space.inset,
+              borderRadius: radius.control,
+              backgroundColor: c.muted,
+            }}
+          >
+            <Text style={{ fontSize: 17, lineHeight: 22, color: c.mutedForeground }}>{strings.price[language]}</Text>
+            <Text style={{ fontSize: 20, lineHeight: 25, fontWeight: "700", color: c.foreground }}>{priceLabel(event, language)}</Text>
+          </View>
           <Text style={{ marginTop: space.group, fontSize: 17, lineHeight: 24, color: c.foreground }}>{event.about[language]}</Text>
+          <Text
+            accessibilityRole="header"
+            style={{ marginTop: space.group, fontSize: 22, lineHeight: 28, fontWeight: "700", fontFamily: displayFamily, color: c.foreground }}
+          >
+            {strings.schedule[language]}
+          </Text>
+          <View style={{ marginTop: space.stack }}>
+            {scheduleOf(event).map((dayOffset, index) => (
+              <View
+                key={dayOffset}
+                accessible
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  minHeight: 44,
+                  borderTopWidth: index === 0 ? 0 : 1,
+                  borderTopColor: c.muted,
+                }}
+              >
+                <Text style={{ flex: 1, fontSize: 17, lineHeight: 22, color: c.foreground }}>
+                  {whenLabel(event, now, language, dayOffset)}
+                </Text>
+                <Text style={{ fontSize: 17, lineHeight: 22, color: c.mutedForeground }}>{priceLabel(event, language)}</Text>
+              </View>
+            ))}
+          </View>
           <Pressable
             accessibilityRole="button"
             onPress={() => void Linking.openURL(directions)}

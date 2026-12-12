@@ -8,3 +8,4 @@
 - The season whose events show comes from `useSeason()` in `expo/lib/seasonChoice.ts` (the person's pick, else the weather's season). Why: every page must agree on the season.
 - The map is `expo/components/VarnaMap.tsx`: OpenStreetMap tiles drawn in JS with the maths in `expo/lib/map.ts` (tested), no native map module. Why: it works in Quick view and on phones without a rebuild or a map key.
 - Each event has a `place` (coordinates); `venues()` in `expo/lib/events.ts` groups events by place for the map (pure grouping, tested, in `expo/lib/venues.ts`); the map shows `venues(season)` for the `useSeason()` season. Why: events in one building share one pin.
+- Each event has a `price` in euro (0 = free) and the days it is on (`dayOffset` then `alsoOn`); show them only through `priceLabel()` and `scheduleOf()` in `expo/lib/events.ts` (formatting in `expo/lib/price.ts`, tested). Why: lists, the event page and both languages must show the same price and dates.

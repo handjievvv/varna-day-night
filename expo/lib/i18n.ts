@@ -89,5 +89,8 @@ export const strings = {
   zoomIn: { en: "Zoom in", bg: "Приближи" },
   zoomOut: { en: "Zoom out", bg: "Отдалечи" },
   close: { en: "Close", bg: "Затвори" },
+  price: { en: "Price", bg: "Цена" },
+  free: { en: "Free", bg: "Безплатно" },
+  schedule: { en: "Schedule", bg: "График" },
   mapCredit: { en: "© OpenStreetMap contributors", bg: "© участници в OpenStreetMap" },
 } satisfies Record<string, Localized>;

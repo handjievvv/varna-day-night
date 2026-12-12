@@ -10,7 +10,7 @@ import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { useNow } from "@/components/native";
 import { DisplayText } from "@/components/ui/DisplayText";
 import { ZoomLink } from "@/components/ui/ZoomLink";
-import { eventsFor, type VarnaEvent, whenLabel } from "@/lib/events";
+import { eventsFor, priceLabel, type VarnaEvent, whenLabel } from "@/lib/events";
 import { localeOf, type Localized, strings, useLanguage } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
 import { useSeason } from "@/lib/seasonChoice";
@@ -32,7 +32,7 @@ export function EventList({ tone }: { tone: Tone }) {
   const renderItem = ({ item }: { item: VarnaEvent }) => (
     <ZoomLink
       href={{ pathname: "/event/[id]", params: { id: item.id } }}
-      accessibilityLabel={`${item.title[language]}, ${whenLabel(item, now, language)}, ${item.venue[language]}`}
+      accessibilityLabel={`${item.title[language]}, ${whenLabel(item, now, language)}, ${item.venue[language]}, ${priceLabel(item, language)}`}
       style={{ marginBottom: space.group }}
     >
       <Image
@@ -48,7 +48,9 @@ export function EventList({ tone }: { tone: Tone }) {
         <Text style={{ fontSize: 22, lineHeight: 28, fontWeight: "700", fontFamily: displayFamily, color: c.foreground }}>
           {item.title[language]}
         </Text>
-        <Text style={{ fontSize: 15, lineHeight: 20, color: c.mutedForeground }}>{item.venue[language]}</Text>
+        <Text style={{ fontSize: 15, lineHeight: 20, color: c.mutedForeground }}>
+          {item.venue[language]} · {priceLabel(item, language)}
+        </Text>
       </View>
     </ZoomLink>
   );
