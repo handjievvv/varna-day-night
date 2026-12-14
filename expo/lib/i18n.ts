@@ -84,7 +84,7 @@ export const strings = {
   night: { en: "Night", bg: "Нощ" },
   map: { en: "Map", bg: "Карта" },
   mapOfVarna: { en: "Map of Varna", bg: "Карта на Варна" },
-  mapHint: { en: "Pick a season, then tap a place to see what's on there.", bg: "Изберете сезон и докоснете място, за да видите какво има там." },
+  mapHint: { en: "Pick a season, then tap a place to see what's on there, or where to eat and drink.", bg: "Изберете сезон и докоснете място, за да видите какво има там и къде да хапнете и пийнете." },
   allYear: { en: "All year", bg: "Целогодишно" },
   zoomIn: { en: "Zoom in", bg: "Приближи" },
   zoomOut: { en: "Zoom out", bg: "Отдалечи" },
@@ -92,5 +92,9 @@ export const strings = {
   price: { en: "Price", bg: "Цена" },
   free: { en: "Free", bg: "Безплатно" },
   schedule: { en: "Schedule", bg: "График" },
+  openingHours: { en: "Opening hours", bg: "Работно време" },
+  perPerson: { en: "Average per person", bg: "Средно на човек" },
+  weekdays: { en: "Monday – Friday", bg: "Понеделник – петък" },
+  weekend: { en: "Saturday – Sunday", bg: "Събота – неделя" },
   mapCredit: { en: "© OpenStreetMap contributors", bg: "© участници в OpenStreetMap" },
 } satisfies Record<string, Localized>;

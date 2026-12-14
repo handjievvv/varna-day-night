@@ -1,6 +1,7 @@
 import { type Language, type Localized, localeOf, strings } from "./i18n";
 import type { Place } from "./map";
-import { formatPrice } from "./price";
+import { hoursOn, hoursText, type OpeningHours } from "./hours";
+import { formatAverage, formatPrice } from "./price";
 import type { Season } from "./season";
 import type { Tone } from "./theme";
 import { groupVenues, type Venue } from "./venues";
@@ -22,8 +23,10 @@ export type VarnaEvent = {
   alsoOn: number[];
   /** 24-hour start time, "HH:MM". */
   time: string;
-  /** Ticket price in euro; 0 is free entry. */
+  /** Ticket price in euro; 0 is free entry. For a restaurant or bar, the average bill for one person. */
   price: number;
+  /** Set on a restaurant or bar, which is open every day rather than on at set times. */
+  hours?: OpeningHours;
   about: Localized;
   photo: number;
 };
@@ -495,13 +498,134 @@ export const events: VarnaEvent[] = [
     },
     photo: require("../assets/events/club.jpg"),
   },
+  // Example restaurants and bars: the names, prices and opening hours are made up.
+  {
+    id: "morski-bryag",
+    place: { latitude: 43.1946, longitude: 27.919 },
+    tone: "day",
+    seasons: ["winter", "spring", "summer", "autumn"],
+    title: { en: "Morski Bryag", bg: "Морски бряг" },
+    kind: { en: "Fish restaurant", bg: "Рибен ресторант" },
+    venue: { en: "Sea Port", bg: "Морска гара" },
+    address: { en: "Morska gara, Port of Varna", bg: "Морска гара, Пристанище Варна" },
+    dayOffset: 0,
+    alsoOn: [],
+    time: "11:00",
+    hours: { weekdays: ["11:00", "23:00"], weekend: ["11:00", "00:00"] },
+    price: 22,
+    about: {
+      en: "Fresh Black Sea fish, mussels and cold white wine on a terrace above the boats.",
+      bg: "Прясна черноморска риба, миди и студено бяло вино на тераса над лодките.",
+    },
+    photo: require("../assets/events/fish.jpg"),
+  },
+  {
+    id: "kafe-akatsia",
+    place: { latitude: 43.2046, longitude: 27.9152 },
+    tone: "day",
+    seasons: ["winter", "spring", "summer", "autumn"],
+    title: { en: "Kafe Akatsia", bg: "Кафе Акация" },
+    kind: { en: "Café", bg: "Кафене" },
+    venue: { en: "Knyaz Boris I Boulevard", bg: "Булевард „Княз Борис I“" },
+    address: { en: "bul. Knyaz Boris I, city centre", bg: "бул. „Княз Борис I“, център" },
+    dayOffset: 0,
+    alsoOn: [],
+    time: "08:00",
+    hours: { weekdays: ["08:00", "20:00"], weekend: ["09:00", "21:00"] },
+    price: 8,
+    about: {
+      en: "Coffee, banitsa and cakes baked every morning, with tables out on the pedestrian street.",
+      bg: "Кафе, баница и торти, печени всяка сутрин, с маси на пешеходната улица.",
+    },
+    photo: require("../assets/events/cafe.jpg"),
+  },
+  {
+    id: "mehana-pod-lozata",
+    place: { latitude: 43.2008, longitude: 27.916 },
+    tone: "day",
+    seasons: ["winter", "spring", "summer", "autumn"],
+    title: { en: "Mehana Pod Lozata", bg: "Механа „Под лозата“" },
+    kind: { en: "Traditional tavern", bg: "Механа" },
+    venue: { en: "Old Town", bg: "Стария град" },
+    address: { en: "ul. Dragoman, Old Town", bg: "ул. „Драгоман“, Стария град" },
+    dayOffset: 0,
+    alsoOn: [],
+    time: "12:00",
+    hours: { weekdays: ["12:00", "23:00"], weekend: ["12:00", "00:00"] },
+    price: 18,
+    about: {
+      en: "Shopska salad, grilled meat and clay-pot dishes under a vine in a courtyard of the Old Town.",
+      bg: "Шопска салата, скара и ястия в гювече под лозата в двор в Стария град.",
+    },
+    photo: require("../assets/events/tavern.jpg"),
+  },
+  {
+    id: "bar-far",
+    place: { latitude: 43.2052, longitude: 27.9226 },
+    tone: "night",
+    seasons: ["winter", "spring", "summer", "autumn"],
+    title: { en: "Bar Far", bg: "Бар „Фар“" },
+    kind: { en: "Cocktail bar", bg: "Коктейл бар" },
+    venue: { en: "Sea Garden entrance", bg: "Входа на Морската градина" },
+    address: { en: "bul. Slivnitsa, by the Sea Garden", bg: "бул. „Сливница“, до Морската градина" },
+    dayOffset: 0,
+    alsoOn: [],
+    time: "18:00",
+    hours: { weekdays: ["18:00", "02:00"], weekend: ["18:00", "04:00"] },
+    price: 12,
+    about: {
+      en: "Signature cocktails and a long marble counter, a few steps from the Sea Garden.",
+      bg: "Авторски коктейли и дълъг мраморен бар, на няколко крачки от Морската градина.",
+    },
+    photo: require("../assets/events/cocktail.jpg"),
+  },
+  {
+    id: "vinarna-odessos",
+    place: { latitude: 43.2019, longitude: 27.9128 },
+    tone: "night",
+    seasons: ["winter", "spring", "summer", "autumn"],
+    title: { en: "Vinarna Odessos", bg: "Винарна „Одесос“" },
+    kind: { en: "Wine bar", bg: "Винен бар" },
+    venue: { en: "City centre", bg: "Център" },
+    address: { en: "ul. Tsar Simeon I, city centre", bg: "ул. „Цар Симеон I“, център" },
+    dayOffset: 0,
+    alsoOn: [],
+    time: "17:00",
+    hours: { weekdays: ["17:00", "00:00"], weekend: ["17:00", "01:00"] },
+    price: 15,
+    about: {
+      en: "Bulgarian wines by the glass with cheese and cured meats, in a candle-lit brick cellar.",
+      bg: "Български вина на чаша със сирена и колбаси, в тухлена изба на свещи.",
+    },
+    photo: require("../assets/events/wine.jpg"),
+  },
+  {
+    id: "plazhen-bar-laguna",
+    place: { latitude: 43.2068, longitude: 27.9292 },
+    tone: "night",
+    seasons: ["summer"],
+    title: { en: "Beach Bar Laguna", bg: "Плажен бар „Лагуна“" },
+    kind: { en: "Beach bar", bg: "Плажен бар" },
+    venue: { en: "Central Beach", bg: "Централен плаж" },
+    address: { en: "Kraybrezhna aleya", bg: "Крайбрежна алея" },
+    dayOffset: 0,
+    alsoOn: [],
+    time: "10:00",
+    hours: { weekdays: ["10:00", "03:00"], weekend: ["10:00", "04:00"] },
+    price: 10,
+    about: {
+      en: "Cocktails on the sand under string lights, with music until late and the sea a step away.",
+      bg: "Коктейли на пясъка под светлинки, с музика до късно и морето на една крачка.",
+    },
+    photo: require("../assets/events/beachbar.jpg"),
+  },
 ];
 
-/** A page's events for the season it is in Varna, soonest first. */
+/** A page's events for the season it is in Varna, soonest first, then its restaurants and bars. */
 export function eventsFor(tone: Tone, season: Season): VarnaEvent[] {
   return events
     .filter((event) => event.tone === tone && event.seasons.includes(season))
-    .sort((a, b) => a.dayOffset - b.dayOffset || a.time.localeCompare(b.time));
+    .sort((a, b) => Number(!!a.hours) - Number(!!b.hours) || a.dayOffset - b.dayOffset || a.time.localeCompare(b.time));
 }
 
 /** The places on the programme with their events; with a season, only what is on in that season. */
@@ -522,8 +646,9 @@ export function startOf(event: VarnaEvent, now: Date, dayOffset: number = event.
   return start;
 }
 
-/** "Today · 10:00", "Tomorrow · 19:00" or "Sun 13 Dec · 23:00", in the given language. */
+/** "Today · 10:00", "Tomorrow · 19:00" or "Sun 13 Dec · 23:00"; for a restaurant or bar, today's opening hours. */
 export function whenLabel(event: VarnaEvent, now: Date, language: Language, dayOffset: number = event.dayOffset): string {
+  if (event.hours) return `${strings.today[language]} · ${hoursText(hoursOn(event.hours, now))}`;
   const day =
     dayOffset === 0
       ? strings.today[language]
@@ -538,13 +663,16 @@ export function scheduleOf(event: VarnaEvent): number[] {
   return [event.dayOffset, ...event.alsoOn];
 }
 
-/** "€12", "12 €" or "Free", in the given language. */
+/** "€12", "12 €" or "Free", in the given language; "~€22" for the average bill at a restaurant or bar. */
 export function priceLabel(event: VarnaEvent, language: Language): string {
+  if (event.hours) return formatAverage(event.price, language);
   return formatPrice(event.price, language) ?? strings.free[language];
 }
 
-/** The first event of a tone this season that has not started yet, or the first one when all have. */
+/** The first event of a tone this season that has not started yet, or the first one when all have; never a restaurant or bar. */
 export function nextEvent(tone: Tone, season: Season, now: Date): VarnaEvent {
-  const list = eventsFor(tone, season);
+  const all = eventsFor(tone, season);
+  const timed = all.filter((event) => !event.hours);
+  const list = timed.length > 0 ? timed : all;
   return list.find((event) => startOf(event, now) > now) ?? list[0]!;
 }

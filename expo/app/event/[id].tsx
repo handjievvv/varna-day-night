@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNow } from "@/components/native";
 import { ZoomTarget } from "@/components/ui/ZoomLink";
 import { findEvent, priceLabel, scheduleOf, whenLabel } from "@/lib/events";
+import { hoursText } from "@/lib/hours";
 import { strings, useLanguage } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
 import { useSeason } from "@/lib/seasonChoice";
@@ -40,7 +41,19 @@ export default function EventScreen() {
 
   const c = tonePalette(event.tone);
   const look = seasonLook(season, c);
-  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.venue.en}, Varna, Bulgaria`)}`;
+  // A restaurant or bar is found by its spot on the map, an event by the name of its venue.
+  const destination = event.hours ? `${event.place.latitude},${event.place.longitude}` : `${event.venue.en}, Varna, Bulgaria`;
+  const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(destination)}`;
+  const rows = event.hours
+    ? [
+        { key: "weekdays", left: strings.weekdays[language], right: hoursText(event.hours.weekdays) },
+        { key: "weekend", left: strings.weekend[language], right: hoursText(event.hours.weekend) },
+      ]
+    : scheduleOf(event).map((dayOffset) => ({
+        key: String(dayOffset),
+        left: whenLabel(event, now, language, dayOffset),
+        right: priceLabel(event, language),
+      }));
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
@@ -87,7 +100,9 @@ export default function EventScreen() {
               backgroundColor: look.sky[0],
             }}
           >
-            <Text style={{ fontSize: 17, lineHeight: 22, color: c.foreground }}>{strings.price[language]}</Text>
+            <Text style={{ flex: 1, fontSize: 17, lineHeight: 22, color: c.foreground }}>
+              {(event.hours ? strings.perPerson : strings.price)[language]}
+            </Text>
             <Text style={{ fontSize: 20, lineHeight: 25, fontWeight: "700", color: c.foreground }}>{priceLabel(event, language)}</Text>
           </View>
           <Text style={{ marginTop: space.group, fontSize: 17, lineHeight: 24, color: c.foreground }}>{event.about[language]}</Text>
@@ -95,12 +110,12 @@ export default function EventScreen() {
             accessibilityRole="header"
             style={{ marginTop: space.group, fontSize: 22, lineHeight: 28, fontWeight: "700", fontFamily: displayFamily, color: c.foreground }}
           >
-            {strings.schedule[language]}
+            {(event.hours ? strings.openingHours : strings.schedule)[language]}
           </Text>
           <View style={{ marginTop: space.stack }}>
-            {scheduleOf(event).map((dayOffset, index) => (
+            {rows.map((row, index) => (
               <View
-                key={dayOffset}
+                key={row.key}
                 accessible
                 style={{
                   flexDirection: "row",
@@ -112,9 +127,9 @@ export default function EventScreen() {
                 }}
               >
                 <Text style={{ flex: 1, fontSize: 17, lineHeight: 22, color: c.foreground }}>
-                  {whenLabel(event, now, language, dayOffset)}
+                  {row.left}
                 </Text>
-                <Text style={{ fontSize: 17, lineHeight: 22, color: c.mutedForeground }}>{priceLabel(event, language)}</Text>
+                <Text style={{ fontSize: 17, lineHeight: 22, color: c.mutedForeground }}>{row.right}</Text>
               </View>
             ))}
           </View>

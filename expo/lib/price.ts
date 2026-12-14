@@ -6,3 +6,8 @@ export function formatPrice(price: number, language: Language): string | null {
   const amount = Number.isInteger(price) ? String(price) : price.toFixed(2);
   return language === "bg" ? `${amount.replace(".", ",")} €` : `€${amount}`;
 }
+
+/** What a meal or a round of drinks costs one person on average: "~€22", "~22 €". */
+export function formatAverage(price: number, language: Language): string {
+  return `~${formatPrice(price, language) ?? "0"}`;
+}

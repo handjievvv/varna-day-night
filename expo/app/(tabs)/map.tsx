@@ -8,7 +8,7 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { SeasonPicker } from "@/components/SeasonPicker";
 import { PinMark, VarnaMap, type VarnaMapHandle } from "@/components/VarnaMap";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
-import { type VarnaEvent, venues } from "@/lib/events";
+import { priceLabel, type VarnaEvent, venues, whenLabel } from "@/lib/events";
 import { type Language, type Localized, strings, useLanguage } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
 import { useNow } from "@/components/native";
@@ -37,7 +37,8 @@ export default function MapScreen() {
   const focused = useIsFocused();
   const language = useLanguage();
   const map = useRef<VarnaMapHandle>(null);
-  const season = useSeason(useNow("minute"));
+  const now = useNow("minute");
+  const season = useSeason(now);
   // The opening view takes in every place of the year, so the map holds still when the season changes.
   const frame = useMemo(() => venues().map((venue) => venue.place), []);
   const places = useMemo(() => venues(season), [season]);
@@ -155,7 +156,7 @@ export default function MapScreen() {
                       <Link href={{ pathname: "/event/[id]", params: { id: event.id } }} asChild>
                         <Pressable
                           accessibilityRole="link"
-                          accessibilityLabel={`${event.title[language]}, ${toneNames[event.tone][language]}, ${event.kind[language]}, ${seasonsLabel(event, language)}`}
+                          accessibilityLabel={`${event.title[language]}, ${toneNames[event.tone][language]}, ${event.kind[language]}, ${seasonsLabel(event, language)}, ${whenLabel(event, now, language)}, ${priceLabel(event, language)}`}
                           className="min-h-[52px] flex-row items-center gap-item py-stack active:opacity-80"
                         >
                           <PinMark tones={[event.tone]} size={28} />
@@ -165,6 +166,9 @@ export default function MapScreen() {
                             </Text>
                             <Text className="text-muted-foreground" style={{ fontSize: 15, lineHeight: 20 }}>
                               {event.kind[language]} · {seasonsLabel(event, language)}
+                            </Text>
+                            <Text className="text-muted-foreground" style={{ fontSize: 15, lineHeight: 20 }}>
+                              {whenLabel(event, now, language)} · {priceLabel(event, language)}
                             </Text>
                           </View>
                           <SymbolView
